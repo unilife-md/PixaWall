@@ -1,23 +1,20 @@
 package com.example.pixawall.ui.search
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import com.example.pixawall.data.PixabayApi
-import com.example.pixawall.data.PixabayImageRepository
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.pixawall.PixaWallApp
+import com.example.pixawall.domain.model.ImageRepository
 import com.example.pixawall.domain.model.PixabayImage
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import okhttp3.OkHttpClient
 import retrofit2.HttpException
-import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
 import java.io.IOException
-
-private const val API_KEY = "58910208-c402783fb741f112c0c7f16f9"
 
 sealed interface SearchUiState {
     data object Loading : SearchUiState
@@ -26,27 +23,15 @@ sealed interface SearchUiState {
     data class Error(val message: String) : SearchUiState
 }
 
-class SearchViewModel : ViewModel() {
-    private val okHttpClient = OkHttpClient.Builder()
-        .addInterceptor { chain ->
-            val url = chain.request().url.newBuilder()
-                .addQueryParameter("key", API_KEY)
-                .build()
-            chain.proceed(chain.request().newBuilder().url(url).build())
+class SearchViewModel(private val repository: ImageRepository) : ViewModel() {
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY] as PixaWallApp
+                SearchViewModel(app.container.imageRepository)
+            }
         }
-        .build()
-
-    private val retrofit = Retrofit.Builder()
-        .baseUrl("https://pixabay.com/")
-        .client(okHttpClient)
-        .addConverterFactory(
-            MoshiConverterFactory.create(
-                Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
-            )
-        )
-        .build()
-
-    private val repository = PixabayImageRepository(retrofit.create(PixabayApi::class.java))
+    }
 
     private val _uiState = MutableStateFlow<SearchUiState>(SearchUiState.Loading)
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()

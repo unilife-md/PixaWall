@@ -22,7 +22,7 @@ import coil3.compose.AsyncImage
 @Composable
 fun SearchScreen(
     onImageClick: (Long) -> Unit,
-    viewModel: SearchViewModel = viewModel()
+    viewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("nature") }

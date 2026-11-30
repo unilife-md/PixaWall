@@ -15,7 +15,7 @@ import coil3.compose.AsyncImage
 @Composable
 fun DetailScreen(
     onBack: () -> Unit,
-    viewModel: DetailViewModel = viewModel()
+    viewModel: DetailViewModel = viewModel(factory = DetailViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 

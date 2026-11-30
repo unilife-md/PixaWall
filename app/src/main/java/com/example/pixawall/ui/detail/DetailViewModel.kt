@@ -2,23 +2,21 @@ package com.example.pixawall.ui.detail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import com.example.pixawall.data.PixabayApi
-import com.example.pixawall.data.PixabayImageRepository
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.pixawall.PixaWallApp
+import com.example.pixawall.domain.model.ImageRepository
 import com.example.pixawall.domain.model.PixabayImage
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import okhttp3.OkHttpClient
 import retrofit2.HttpException
-import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
 import java.io.IOException
-
-private const val API_KEY = "58910208-c402783fb741f112c0c7f16f9"
 
 sealed interface DetailUiState {
     data object Loading : DetailUiState
@@ -26,28 +24,11 @@ sealed interface DetailUiState {
     data class Error(val message: String) : DetailUiState
 }
 
-class DetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
+class DetailViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val repository: ImageRepository
+) : ViewModel() {
     private val imageId: Long = checkNotNull(savedStateHandle["id"])
-
-    private val repository = PixabayImageRepository(
-        Retrofit.Builder()
-            .baseUrl("https://pixabay.com/")
-            .client(
-                OkHttpClient.Builder().addInterceptor { chain ->
-                    val url = chain.request().url.newBuilder()
-                        .addQueryParameter("key", API_KEY).build()
-                    chain.proceed(chain.request().newBuilder().url(url).build())
-                }.build()
-            )
-            .addConverterFactory(
-                MoshiConverterFactory.create(
-                    Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
-                )
-            )
-            .build()
-            .create(PixabayApi::class.java)
-    )
-
     private val _uiState = MutableStateFlow<DetailUiState>(DetailUiState.Loading)
     val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
 
@@ -61,6 +42,15 @@ class DetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
                 DetailUiState.Error("Network error. Check your connection.")
             } catch (e: HttpException) {
                 DetailUiState.Error("Server error (${e.code()}).")
+            }
+        }
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY] as PixaWallApp
+                DetailViewModel(createSavedStateHandle(), app.container.imageRepository)
             }
         }
     }

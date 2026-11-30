@@ -1,12 +1,10 @@
 package com.example.pixawall.data
 
-import com.example.pixawall.domain.model.PixabayImage
+import com.example.pixawall.domain.model.ImageRepository
 
-class PixabayImageRepository(private val api: PixabayApi) {
-
-    suspend fun search(query: String): List<PixabayImage> =
+class PixabayImageRepository(private val api: PixabayApi) : ImageRepository {
+    override suspend fun search(query: String) =
         api.search(query, imageType = "photo", perPage = 30).hits
-
-    suspend fun getById(id: Long): PixabayImage? =
+    override suspend fun getById(id: Long) =
         api.getById(id).hits.firstOrNull()
 }
