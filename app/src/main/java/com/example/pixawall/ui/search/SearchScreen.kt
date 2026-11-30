@@ -1,0 +1,76 @@
+package com.example.pixawall.ui.search
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+
+@Composable
+fun SearchScreen(
+    onImageClick: (Long) -> Unit,
+    viewModel: SearchViewModel = viewModel()
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var query by rememberSaveable { mutableStateOf("nature") }
+
+    Column(Modifier.fillMaxSize().statusBarsPadding().padding(12.dp)) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("Search images") },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { viewModel.search(query) })
+        )
+        Spacer(Modifier.height(12.dp))
+
+        when (val s = state) {
+            SearchUiState.Loading -> CenterBox { CircularProgressIndicator() }
+            SearchUiState.Empty -> CenterBox { Text("No results") }
+            is SearchUiState.Error -> CenterBox {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(s.message)
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = { viewModel.search(query) }) { Text("Retry") }
+                }
+            }
+            is SearchUiState.Success -> LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(s.images, key = { it.id }) { image ->
+                    AsyncImage(
+                        model = image.webformatURL,
+                        contentDescription = image.tags,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .clickable { onImageClick(image.id) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CenterBox(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+}
