@@ -16,16 +16,11 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val API_KEY = "58910208-c402783fb741f112c0c7f16f9"
 
     @Provides
     @Singleton
     fun provideOkHttp(): OkHttpClient = OkHttpClient.Builder()
-        .addInterceptor { chain ->
-            val url = chain.request().url.newBuilder()
-                .addQueryParameter("key", API_KEY).build()
-            chain.proceed(chain.request().newBuilder().url(url).build())
-        }.build()
+        .build()
 
     @Provides
     @Singleton

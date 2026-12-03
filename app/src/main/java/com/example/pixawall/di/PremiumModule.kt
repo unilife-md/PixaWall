@@ -1,5 +1,6 @@
 package com.example.pixawall.di
 
+import com.example.pixawall.data.RemotePremiumChecker
 import com.example.pixawall.data.SamplePremiumChecker
 import com.example.pixawall.domain.model.PremiumChecker
 import dagger.Binds
@@ -11,5 +12,5 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 abstract class PremiumModule {
     @Binds
-    abstract fun bindPremiumChecker(implementation: SamplePremiumChecker): PremiumChecker
+    abstract fun bindPremiumChecker(implementation: RemotePremiumChecker): PremiumChecker
 }

@@ -1,6 +1,6 @@
 package com.example.pixawall.di
 
-import com.example.pixawall.data.PixabayImageRepository
+import com.example.pixawall.data.DemoImageRepository
 import com.example.pixawall.domain.model.ImageRepository
 import dagger.Binds
 import dagger.Module
@@ -14,5 +14,5 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindImageRepository(impl: PixabayImageRepository): ImageRepository
+    abstract fun bindImageRepository(impl: DemoImageRepository): ImageRepository
 }
