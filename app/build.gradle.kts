@@ -25,7 +25,7 @@ android {
         release {
             // Demo 3A: cố ý TẮT R8 để bản release vẫn đọc được bằng JADX.
             optimization {
-                enable = false
+                enable = true
             }
         }
     }
