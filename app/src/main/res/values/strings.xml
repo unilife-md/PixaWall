@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">PixaWall</string>
+    <string name="demo_photo_open">Mở ảnh mẫu Demo 3</string>
+    <string name="demo_account">Tài khoản mẫu</string>
+    <string name="demo_account_free">Free</string>
+    <string name="demo_account_premium">Premium</string>
+    <string name="demo_hd_download">Tải HD</string>
+    <string name="demo_hd_checking">Đang kiểm tra quyền tải…</string>
+    <string name="demo_hd_allowed">Có quyền tải ảnh HD (mô phỏng).</string>
+    <string name="demo_hd_premium_required">Tính năng tải HD dành cho tài khoản Premium.</string>
+    <string name="demo_hd_failed">Kiểm tra quyền tải thất bại. Hãy thử lại.</string>
 </resources>

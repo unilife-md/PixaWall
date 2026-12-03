@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.pixawall.ui.detail.DemoPhoto
 import com.example.pixawall.ui.detail.DetailScreen
 import com.example.pixawall.ui.search.SearchScreen
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,7 +25,11 @@ class MainActivity : ComponentActivity() {
                 val nav = rememberNavController()
                 NavHost(navController = nav, startDestination = "search") {
                     composable("search") {
-                        SearchScreen(onImageClick = { id -> nav.navigate("detail/$id") })
+                        val openDetail: (Long) -> Unit = { id -> nav.navigate("detail/$id") }
+                        SearchScreen(
+                            onImageClick = openDetail,
+                            onDemoPhotoClick = { openDetail(DemoPhoto.ID) }
+                        )
                     }
                     composable(
                         route = "detail/{id}",
